@@ -13,6 +13,8 @@ import { RaytraceService } from '../raytracer/raytrace.service';
 import { MatDialog } from '@angular/material/dialog';
 import { ErrorDialogComponent } from '../user-controls/error-dialog/error-dialog.component';
 import { fetchModel } from '../url-loader';
+import { McpBridgeService } from '../mcp/mcp-bridge.service';
+import type { McpEditorHost } from '../mcp/mcp-host';
 
 @Component({
   standalone: false,
@@ -44,6 +46,7 @@ export class SceneEditorComponent implements OnInit, AfterViewInit {
     private spinner : NgxSpinnerService,
     private raytrace: RaytraceService,
     private dialog: MatDialog,
+    private mcp: McpBridgeService,
     ) { }
 
   /** Z switches between the three.js view and the ray traced view, as in Blender. */
@@ -79,7 +82,23 @@ export class SceneEditorComponent implements OnInit, AfterViewInit {
     // A link such as ?url=https://example.com/model.glb opens that model.
     const url = new URLSearchParams(window.location.search).get('url');
     if (url) { setTimeout(() => this.onUrlOpened(url)); }
+    // A link such as #mcp=7777:<token>, from scene-editor-mcp, lets an AI assistant drive the editor.
+    this.mcp.start(this.mcpHost);
   }
+
+  /** What the AI assistant bridge uses to open files and redraw. */
+  private readonly mcpHost: McpEditorHost = {
+    openEntries: (entries, finished) => {
+      const files = this.readLibraries(entries);
+      if (files.length === 0) { finished(); return; }
+      this.sceneService.addFiles(files, () => {
+        this.ResetScene();
+        finished();
+      });
+    },
+    newScene: () => this.onSceneChange('new'),
+    render: () => this.threeView.Render(),
+  };
 
   onMaterialChange(material: Material) {
     if (!this.threeView) { return; }

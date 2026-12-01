@@ -155,6 +155,16 @@ These modules should be added on top of the standard angular installation (`npm 
 `npm install --save-dev @types/three` [Documentation](https://github.com/DefinitelyTyped/DefinitelyTyped)  
 `npm install ngx-spinner --save` [Documentation](https://www.npmjs.com/package/ngx-spinner) - loading spinner.
 
+## Driving SceneEditor from an AI assistant
+
+[scene-editor-mcp](https://github.com/VJigouline/scene-editor-mcp) is an MCP server that lets clients such as Claude Code open models, list, move, hide and remove objects, fit the view and take screenshots in an open SceneEditor:
+
+```powershell
+claude mcp add scene-editor -- npx -y github:VJigouline/scene-editor-mcp
+```
+
+The bridge gives a link with `#mcp=<port>:<token>`; SceneEditor opened with it connects to the bridge on the same computer and shows a strip with a **Disconnect** button. The editor side is in `src/app/mcp/`, and loads only for such links. The protocol both sides share is `scene-editor-mcp/protocol`, so a change to it needs the dependency updated here.
+
 ## Development server
 
 Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.

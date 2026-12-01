@@ -66,6 +66,7 @@
     "react": "^19.3.1",
     "rxjs": "^7.8.2",
     "saucelabs": "^9.3.0",
+    "scene-editor-mcp": "github:VJigouline/scene-editor-mcp#414f8c16c2a4a52a9b0e2e6b21f8e07ddc4aac3e",
     "three": "^0.187.0",
     "three-stl-loader": "^1.0.6",
     "tslib": "^2.9.1",
